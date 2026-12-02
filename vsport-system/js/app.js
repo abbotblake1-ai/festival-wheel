@@ -13,7 +13,8 @@ const LABELS = {
   posts: "岗位管理",
   dicts: "字典管理",
   params: "参数设置",
-  logs: "日志管理",
+  logs: "操作日志",
+  logins: "登录日志",
   mustread: "必读管理",
   sn: "SN号管理",
 };
@@ -755,16 +756,24 @@ function showMenu(page) {
   const usersOn = page === "users";
   const snOn = page === "sn";
   const logsOn = page === "logs";
+  const loginsOn = page === "logins";
   document.getElementById("view-users").hidden = !usersOn;
   document.getElementById("view-sn").hidden = !snOn;
   document.getElementById("view-logs").hidden = !logsOn;
-  document.getElementById("view-placeholder").hidden = usersOn || snOn || logsOn;
+  document.getElementById("view-logins").hidden = !loginsOn;
+  document.getElementById("view-placeholder").hidden = usersOn || snOn || logsOn || loginsOn;
   document.querySelectorAll(".submenu-item").forEach((el) => el.classList.toggle("active", el.dataset.page === page));
   const title = LABELS[page];
-  document.getElementById("pageTitle").textContent = logsOn ? "操作日志" : title;
-  document.title = (logsOn ? "操作日志" : title) + " - VSport Admin";
-  document.getElementById("crumb").innerHTML = logsOn ? "系统管理 / 日志管理 / <b>操作日志</b>" : `系统管理 / <b>${esc(title)}</b>`;
-  if (!usersOn && !snOn && !logsOn) document.getElementById("placeholderTitle").textContent = title;
+  const heading = logsOn ? "操作日志" : loginsOn ? "登录日志" : title;
+  document.getElementById("pageTitle").textContent = heading;
+  document.title = heading + " - VSport Admin";
+  document.getElementById("crumb").innerHTML = logsOn || loginsOn ? `系统管理 / 日志管理 / <b>${heading}</b>` : `系统管理 / <b>${esc(title)}</b>`;
+  if (!usersOn && !snOn && !logsOn && !loginsOn) document.getElementById("placeholderTitle").textContent = title;
+  if (logsOn || loginsOn) {
+    const logGroup = document.getElementById("logGroup");
+    logGroup.classList.add("open");
+    logGroup.querySelector("[data-action='toggle-logs']").setAttribute("aria-expanded", "true");
+  }
   const next = "#/" + page;
   if (location.hash !== next) history.replaceState(null, "", next);
 }
@@ -808,6 +817,10 @@ document.addEventListener("click", (event) => {
   const action = actionEl.dataset.action;
   if (action === "toggle-system") {
     const group = document.getElementById("systemGroup");
+    group.classList.toggle("open");
+    actionEl.setAttribute("aria-expanded", group.classList.contains("open") ? "true" : "false");
+  } else if (action === "toggle-logs") {
+    const group = document.getElementById("logGroup");
     group.classList.toggle("open");
     actionEl.setAttribute("aria-expanded", group.classList.contains("open") ? "true" : "false");
   } else if (action === "user-search") applyUserFilters();

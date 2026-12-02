@@ -26,7 +26,23 @@
             <button type="button" class="submenu-item" data-page="posts">岗位管理</button>
             <button type="button" class="submenu-item" data-page="dicts">字典管理</button>
             <button type="button" class="submenu-item" data-page="params">参数设置</button>
-            <button type="button" class="submenu-item" data-page="logs">日志管理</button>
+            <div class="menu-nest open" id="logGroup">
+              <button type="button" class="submenu-item menu-nest-title" data-action="toggle-logs" aria-expanded="true">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7.2L19 8.2V20.5H7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3.8V8.2h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 12h6M9.5 15.5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span class="menu-text">日志管理</span>
+                <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="menu-nest-sub">
+                <button type="button" class="submenu-item nest-item" data-page="logs">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  <span>操作日志</span>
+                </button>
+                <button type="button" class="submenu-item nest-item" data-page="logins">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.8 19.2c.7-2.7 2.6-4 5.2-4s4.5 1.3 5.2 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  <span>登录日志</span>
+                </button>
+              </div>
+            </div>
             <button type="button" class="submenu-item" data-page="mustread">必读管理</button>
             <button type="button" class="submenu-item" data-page="sn">SN号管理</button>
           </div>
@@ -224,6 +240,17 @@
             </table>
           </div>
           <div class="pager log-pager" id="logPager"></div>
+        </section>
+        <section class="view" id="view-logins" hidden>
+          <div class="filter-card"><div class="filter-row"></div></div>
+          <div class="table-wrap">
+            <table class="grid log-grid">
+              <tbody>
+                <tr><td class="empty">暂无数据</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager log-pager"><span>共 0 条</span><span class="page-size">10条/页</span></div>
         </section>
         <section class="view" id="view-placeholder" hidden>
           <div class="placeholder-card">

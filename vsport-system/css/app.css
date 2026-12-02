@@ -96,6 +96,13 @@ h1, h2, h3, p { margin: 0; }
 .submenu-item { height: 42px; padding-left: 46px; font-size: 13px; transition: background .15s ease, color .15s ease; }
 .submenu-item:hover { background: #001528; color: #fff; }
 .submenu-item.active, .submenu-item.active:hover { background: var(--primary); color: #fff; }
+.menu-nest-title { padding-left: 22px; }
+.menu-group.open .menu-nest .arrow { transform: none; }
+.menu-group.open .menu-nest.open .arrow { transform: rotate(180deg); }
+.menu-nest-sub { display: none; }
+.menu-nest.open .menu-nest-sub { display: block; }
+.nest-item { padding-left: 40px; gap: 8px; }
+.menu-nest-title .icon, .nest-item .icon { width: 16px; height: 16px; }
 
 .layout.collapsed { --sidebar-w: 64px; }
 .layout.collapsed .logo { justify-content: center; padding: 0; }
