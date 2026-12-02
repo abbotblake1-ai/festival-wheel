@@ -680,3 +680,37 @@ textarea.input {
 .user-grid .ops { min-width: 420px; }
 .cal-day.on { background: var(--primary); color: #fff; }
 .cal-day.on:hover { color: #fff; }
+.tag.log-ok { color: #409eff; background: #ecf5ff; border-color: #d9ecff; }
+.tag.log-fail { color: #f56c6c; background: #fef0f0; border-color: #fde2e2; }
+.log-pager .page-size {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 24px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #fff;
+  position: relative;
+}
+.log-pager .page-size::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid #c0c4cc;
+  border-bottom: 1.5px solid #c0c4cc;
+  transform: translateY(-2px) rotate(45deg);
+}
+.pager-gap { min-width: 32px; text-align: center; color: var(--secondary); }
+.pager-jump { margin-left: 6px; }
+.page-jump {
+  width: 48px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  text-align: center;
+  color: var(--regular);
+  background: #fff;
+}
+.page-jump:focus { border-color: var(--primary); outline: none; }

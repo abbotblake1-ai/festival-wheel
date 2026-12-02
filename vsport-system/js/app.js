@@ -427,6 +427,117 @@ function applySnFilters() {
   renderSn();
 }
 
+const LOG_CATALOG_TOTAL = 585085;
+const logRows = [
+  ["2026-12-02 16:37:55", "admin", "顶级部门", "超级管理员", "修改充值订单", "54.254.122.160", "成功"],
+  ["2026-12-02 16:37:24", "admin", "顶级部门", "超级管理员", "新增SN数据[1]", "54.254.122.160", "成功"],
+  ["2026-12-02 16:37:05", "fill001", "CSports", "测试一部", "修改充值订单", "54.254.122.160", "成功"],
+  ["2026-12-02 16:36:23", "javen02", "风控部门", "市场一部", "-", "54.254.122.160", "失败"],
+  ["2026-12-02 16:36:12", "javen02", "风控部门", "市场一部", "-", "54.254.122.160", "失败"],
+  ["2026-12-02 16:36:11", "javen02", "风控部门", "市场一部", "-", "54.254.122.160", "失败"],
+  ["2026-12-02 16:36:10", "javen02", "风控部门", "市场一部", "-", "54.254.122.160", "失败"],
+  ["2026-12-02 16:36:08", "javen02", "风控部门", "市场一部", "-", "54.254.122.160", "失败"],
+  ["2026-12-02 16:36:06", "javen02", "风控部门", "市场一部", "-", "54.254.122.160", "失败"],
+  ["2026-12-02 16:34:45", "fill002", "CSports", "测试一部", "修改充值订单", "54.254.122.160", "成功"],
+].map(([time, account, dept, post, content, ip, status]) => ({
+  time,
+  operator: account,
+  login: account,
+  dept,
+  post,
+  content,
+  ip,
+  status,
+}));
+let logFiltered = logRows.slice();
+let logPage = 1;
+let logCatalog = true;
+
+function logBound(value, isEnd) {
+  const text = value.trim();
+  if (!text) return "";
+  if (isEnd && /^\d{4}-\d{2}-\d{2}$/.test(text)) return text + " 23:59:59";
+  return text;
+}
+
+function logStatusTag(status) {
+  return `<span class="tag log-${status === "成功" ? "ok" : "fail"}">${esc(status)}</span>`;
+}
+
+function logPageButtons(pages, page) {
+  const items = [];
+  const push = (n) => items.push(`<button type="button" class="${n === page ? "active" : ""}" data-action="log-page" data-page-num="${n}">${n}</button>`);
+  const gap = () => items.push(`<span class="pager-gap">...</span>`);
+  if (pages <= 7) {
+    for (let i = 1; i <= pages; i += 1) push(i);
+    return items.join("");
+  }
+  push(1);
+  let left = 2;
+  let right = 6;
+  if (page > 4 && page < pages - 3) {
+    left = page - 2;
+    right = page + 2;
+  } else if (page >= pages - 3) {
+    left = pages - 5;
+    right = pages - 1;
+  }
+  if (left > 2) gap();
+  for (let i = left; i <= right; i += 1) push(i);
+  if (right < pages - 1) gap();
+  push(pages);
+  return items.join("");
+}
+
+function renderLogs() {
+  const pages = logCatalog ? Math.ceil(LOG_CATALOG_TOTAL / PAGE_SIZE) : Math.max(1, Math.ceil(logFiltered.length / PAGE_SIZE));
+  if (logPage > pages) logPage = pages;
+  if (logPage < 1) logPage = 1;
+  const rows = logCatalog && logPage !== 1 ? [] : pageSlice(logFiltered, logPage);
+  document.getElementById("logTbody").innerHTML = rows.map((row) => `<tr>
+    <td>${esc(row.time)}</td>
+    <td>${esc(row.operator)}</td>
+    <td>${esc(row.login)}</td>
+    <td>${esc(row.dept)}</td>
+    <td>${esc(row.post)}</td>
+    <td>${esc(row.content)}</td>
+    <td>${esc(row.ip)}</td>
+    <td>${logStatusTag(row.status)}</td>
+  </tr>`).join("") || '<tr><td class="empty" colspan="8">暂无数据</td></tr>';
+  const total = logCatalog ? LOG_CATALOG_TOTAL : logFiltered.length;
+  document.getElementById("logPager").innerHTML = `<span>共 ${total} 条</span><span class="page-size">10条/页</span><button type="button" data-action="log-page" data-page-num="${logPage - 1}" ${logPage <= 1 ? "disabled" : ""} aria-label="上一页">&lt;</button>${logPageButtons(pages, logPage)}<button type="button" data-action="log-page" data-page-num="${logPage + 1}" ${logPage >= pages ? "disabled" : ""} aria-label="下一页">&gt;</button><span class="pager-jump">前往</span><input id="logJump" class="page-jump" type="text" inputmode="numeric" value="${logPage}" aria-label="前往页码" />`;
+}
+
+function applyLogFilters() {
+  const start = logBound(document.getElementById("logStart").value, false);
+  const end = logBound(document.getElementById("logEnd").value, true);
+  const login = document.getElementById("logLogin").value.trim();
+  const account = document.getElementById("logAccount").value.trim();
+  const dept = document.getElementById("logDept").dataset.value || "";
+  logCatalog = !start && !end && !login && !account && !dept;
+  logFiltered = logRows.filter((row) => {
+    if (start && row.time < start) return false;
+    if (end && row.time > end) return false;
+    if (login && !row.login.includes(login)) return false;
+    if (account && !row.operator.includes(account)) return false;
+    if (dept && row.dept !== dept) return false;
+    return true;
+  });
+  logPage = 1;
+  renderLogs();
+}
+
+function jumpLog(raw) {
+  const pages = logCatalog ? Math.ceil(LOG_CATALOG_TOTAL / PAGE_SIZE) : Math.max(1, Math.ceil(logFiltered.length / PAGE_SIZE));
+  const next = Number(String(raw).trim());
+  if (!Number.isInteger(next) || next < 1 || next > pages) {
+    renderLogs();
+    return;
+  }
+  logPage = next;
+  renderLogs();
+}
+
 function shieldValue() {
   const picked = document.querySelector('input[name="snShield"]:checked');
   return picked ? picked.value : "";
@@ -645,15 +756,17 @@ function showMenu(page) {
   if (!LABELS[page]) page = "users";
   const usersOn = page === "users";
   const snOn = page === "sn";
+  const logsOn = page === "logs";
   document.getElementById("view-users").hidden = !usersOn;
   document.getElementById("view-sn").hidden = !snOn;
-  document.getElementById("view-placeholder").hidden = usersOn || snOn;
+  document.getElementById("view-logs").hidden = !logsOn;
+  document.getElementById("view-placeholder").hidden = usersOn || snOn || logsOn;
   document.querySelectorAll(".submenu-item").forEach((el) => el.classList.toggle("active", el.dataset.page === page));
   const title = LABELS[page];
-  document.getElementById("pageTitle").textContent = title;
-  document.title = title + " - VSport Admin";
-  document.getElementById("crumb").innerHTML = `系统管理 / <b>${esc(title)}</b>`;
-  if (!usersOn && !snOn) document.getElementById("placeholderTitle").textContent = title;
+  document.getElementById("pageTitle").textContent = logsOn ? "操作日志" : title;
+  document.title = (logsOn ? "操作日志" : title) + " - VSport Admin";
+  document.getElementById("crumb").innerHTML = logsOn ? "系统管理 / 日志管理 / <b>操作日志</b>" : `系统管理 / <b>${esc(title)}</b>`;
+  if (!usersOn && !snOn && !logsOn) document.getElementById("placeholderTitle").textContent = title;
   const next = "#/" + page;
   if (location.hash !== next) history.replaceState(null, "", next);
 }
@@ -755,6 +868,22 @@ document.addEventListener("click", (event) => {
   else if (action === "sn-confirm-add") confirmSnAdd();
   else if (action === "sn-confirm-edit") confirmSnEdit(actionEl.dataset.id);
   else if (action === "open-prd") openPrd();
+  else if (action === "log-search") applyLogFilters();
+  else if (action === "log-reset") {
+    document.getElementById("logStart").value = "";
+    document.getElementById("logEnd").value = "";
+    document.getElementById("logLogin").value = "";
+    document.getElementById("logAccount").value = "";
+    resetSelect("logDept", "请选择");
+    applyLogFilters();
+  } else if (action === "log-page") {
+    const pages = logCatalog ? Math.ceil(LOG_CATALOG_TOTAL / PAGE_SIZE) : Math.max(1, Math.ceil(logFiltered.length / PAGE_SIZE));
+    const next = Number(actionEl.dataset.pageNum);
+    if (next >= 1 && next <= pages) {
+      logPage = next;
+      renderLogs();
+    }
+  }
   else if (action === "sn-page") {
     const pages = Math.max(1, Math.ceil(snFiltered.length / PAGE_SIZE));
     const next = Number(actionEl.dataset.pageNum);
@@ -767,6 +896,11 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("change", (event) => {
   if (event.target.name === "snShield") syncSnFactorLabel();
+  if (event.target.id === "logJump") jumpLog(event.target.value);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.target.id === "logJump" && event.key === "Enter") jumpLog(event.target.value);
 });
 
 document.getElementById("userCheckAll").addEventListener("change", (event) => {
@@ -792,4 +926,5 @@ window.addEventListener("hashchange", () => {
 
 renderUsers();
 renderSn();
+renderLogs();
 showMenu(LABELS[location.hash.replace(/^#\//, "")] ? location.hash.replace(/^#\//, "") : "users");

@@ -168,6 +168,63 @@
           </div>
           <div class="pager" id="snPager"></div>
         </section>
+        <section class="view" id="view-logs" hidden>
+          <div class="filter-card">
+            <div class="filter-row">
+              <div class="filter-item">
+                <span>操作时间</span>
+                <div class="daterange">
+                  <svg class="cal-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4.5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <input id="logStart" class="date-input" type="text" placeholder="开始时间" autocomplete="off" />
+                  <span class="sep">-</span>
+                  <input id="logEnd" class="date-input" type="text" placeholder="结束时间" autocomplete="off" />
+                </div>
+              </div>
+              <label class="filter-item">
+                <span>登录账号</span>
+                <input id="logLogin" class="input" type="text" autocomplete="off" />
+              </label>
+              <label class="filter-item">
+                <span>账号</span>
+                <input id="logAccount" class="input" type="text" placeholder="请输入账号" autocomplete="off" />
+              </label>
+              <div class="filter-item">
+                <span>部门名称</span>
+                <div class="select" id="logDept" data-value="" data-empty-placeholder="1">
+                  <button type="button" class="select-trigger"><span class="select-label placeholder">请选择</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                  <div class="select-menu" hidden>
+                    <button type="button" class="select-option selected" data-value="">请选择</button>
+                    <button type="button" class="select-option" data-value="顶级部门">顶级部门</button>
+                    <button type="button" class="select-option" data-value="CSports">CSports</button>
+                    <button type="button" class="select-option" data-value="风控部门">风控部门</button>
+                  </div>
+                </div>
+              </div>
+              <div class="filter-actions">
+                <button type="button" class="btn btn-primary" data-action="log-search"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>搜索</button>
+                <button type="button" class="btn" data-action="log-reset"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 5v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>重置</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="grid log-grid">
+              <thead>
+                <tr>
+                  <th>操作时间</th>
+                  <th>操作账号</th>
+                  <th>登录账号</th>
+                  <th>部门名称</th>
+                  <th>岗位名称</th>
+                  <th>操作内容</th>
+                  <th>IP地址</th>
+                  <th>操作状态</th>
+                </tr>
+              </thead>
+              <tbody id="logTbody"></tbody>
+            </table>
+          </div>
+          <div class="pager log-pager" id="logPager"></div>
+        </section>
         <section class="view" id="view-placeholder" hidden>
           <div class="placeholder-card">
             <h2 id="placeholderTitle">系统管理</h2>
